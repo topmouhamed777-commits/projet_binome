@@ -1,0 +1,65 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Visiteur" as V
+actor "Client" as C
+actor "Vendeur" as VD
+actor "Administrateur" as A
+actor "Passerelle de paiement\n<<systeme externe>>" as PP
+actor "Transporteur\n<<systeme externe>>" as TR
+
+C --|> V
+
+rectangle "Systeme Place de Marche Multi-Vendeurs" {
+  usecase "UC-01 Rechercher des produits" as UC1
+  usecase "UC-02 Consulter un produit" as UC2
+  usecase "UC-03 S'inscrire / Se connecter" as UC3
+  usecase "UC-04 Gerer son panier" as UC4
+  usecase "UC-05 Gerer ses adresses" as UC5
+  usecase "UC-06 Passer une commande" as UC6
+  usecase "UC-07 Payer la commande" as UC7
+  usecase "UC-08 Annuler une commande" as UC8
+  usecase "UC-09 Suivre ses colis" as UC9
+  usecase "UC-10 Donner un avis" as UC10
+
+  usecase "UC-11 Ouvrir une boutique" as UC11
+  usecase "UC-12 Gerer offres et stocks" as UC12
+  usecase "UC-13 Traiter ses sous-commandes" as UC13
+  usecase "UC-14 Creer une expedition" as UC14
+  usecase "UC-15 Consulter son releve" as UC15
+
+  usecase "UC-16 Moderer les boutiques" as UC16
+  usecase "UC-17 Gerer les categories" as UC17
+  usecase "UC-18 Parametrer les commissions" as UC18
+
+  usecase "UC-19 Mettre a jour le suivi" as UC19
+}
+
+V --> UC1
+V --> UC2
+V --> UC3
+
+C --> UC4
+C --> UC5
+C --> UC6
+C --> UC8
+C --> UC9
+C --> UC10
+UC6 ..> UC7 : <<include>>
+UC7 --> PP
+
+VD --> UC3
+VD --> UC11
+VD --> UC12
+VD --> UC13
+VD --> UC14
+VD --> UC15
+
+A --> UC3
+A --> UC16
+A --> UC17
+A --> UC18
+
+TR --> UC19
+@enduml

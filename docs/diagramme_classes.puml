@@ -1,0 +1,230 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+enum Role {
+  CLIENT
+  VENDEUR
+  ADMIN
+}
+
+enum StatutBoutique {
+  EN_ATTENTE
+  VALIDEE
+  SUSPENDUE
+}
+
+enum EtatProduit {
+  NEUF
+  OCCASION
+}
+
+enum TypeMouvement {
+  ENTREE
+  SORTIE
+  RESERVATION
+  LIBERATION
+  AJUSTEMENT
+}
+
+enum StatutCommande {
+  EN_ATTENTE
+  PAYEE
+  EN_PREPARATION
+  EXPEDIEE
+  LIVREE
+  ANNULEE
+  EXPIREE
+}
+
+enum StatutPaiement {
+  EN_ATTENTE
+  SUCCES
+  ECHEC
+  REMBOURSE
+}
+
+enum StatutLivraison {
+  PREPAREE
+  EXPEDIEE
+  EN_TRANSIT
+  LIVREE
+  ECHEC
+}
+
+class Utilisateur {
+  - id : Long
+  - nom : String
+  - email : String
+  - motDePasseHash : String
+  - telephone : String
+  - role : Role
+  - dateCreation : LocalDateTime
+}
+
+class Adresse {
+  - id : Long
+  - utilisateurId : Long
+  - libelle : String
+  - rue : String
+  - ville : String
+  - telephone : String
+  - estDefaut : boolean
+}
+
+class Boutique {
+  - id : Long
+  - vendeurId : Long
+  - nom : String
+  - description : String
+  - coordonneesReversement : String
+  - statut : StatutBoutique
+  - tauxCommission : BigDecimal
+  - dateCreation : LocalDateTime
+  + valider() : void
+  + suspendre() : void
+}
+
+class Categorie {
+  - id : Long
+  - nom : String
+  - parentId : Long
+  - tauxCommission : BigDecimal
+}
+
+class Produit {
+  - id : Long
+  - nom : String
+  - description : String
+  - marque : String
+  - categorieId : Long
+  - couleur : String
+  - taille : String
+  - matiere : String
+  - dateCreation : LocalDateTime
+}
+
+class Offre {
+  - id : Long
+  - produitId : Long
+  - boutiqueId : Long
+  - prix : BigDecimal
+  - stockPhysique : int
+  - stockReserve : int
+  - seuilAlerte : int
+  - etat : EtatProduit
+  - active : boolean
+  - version : int
+  + getStockDisponible() : int
+  + reserver(qte : int) : void
+  + liberer(qte : int) : void
+  + decrementer(qte : int) : void
+}
+
+class MouvementStock {
+  - id : Long
+  - offreId : Long
+  - typeMouvement : TypeMouvement
+  - quantite : int
+  - commentaire : String
+  - dateMouvement : LocalDateTime
+}
+
+class PanierItem {
+  - id : Long
+  - clientId : Long
+  - offreId : Long
+  - quantite : int
+}
+
+class Commande {
+  - id : Long
+  - reference : String
+  - clientId : Long
+  - adresseLivraison : String
+  - statut : StatutCommande
+  - montantTotal : BigDecimal
+  - dateCreation : LocalDateTime
+  - dateExpiration : LocalDateTime
+  + calculerTotal() : BigDecimal
+  + peutEtreAnnulee() : boolean
+}
+
+class SousCommande {
+  - id : Long
+  - commandeId : Long
+  - boutiqueId : Long
+  - statut : StatutCommande
+  - sousTotal : BigDecimal
+  - commissionTotale : BigDecimal
+  - netVendeur : BigDecimal
+  - dateCreation : LocalDateTime
+  + transitionVers(nouveau : StatutCommande) : void
+}
+
+class LigneCommande {
+  - id : Long
+  - sousCommandeId : Long
+  - offreId : Long
+  - nomProduitSnapshot : String
+  - prixUnitaire : BigDecimal
+  - quantite : int
+  - tauxCommission : BigDecimal
+  - montantCommission : BigDecimal
+  - montantNetVendeur : BigDecimal
+  + calculerMontants(taux : BigDecimal) : void
+}
+
+class Paiement {
+  - id : Long
+  - commandeId : Long
+  - transactionId : String
+  - montant : BigDecimal
+  - statut : StatutPaiement
+  - passerelle : String
+  - datePaiement : LocalDateTime
+}
+
+class Expedition {
+  - id : Long
+  - sousCommandeId : Long
+  - transporteur : String
+  - numeroSuivi : String
+  - dateCreation : LocalDateTime
+}
+
+class EvenementSuivi {
+  - id : Long
+  - expeditionId : Long
+  - statut : StatutLivraison
+  - description : String
+  - dateEvenement : LocalDateTime
+}
+
+class Avis {
+  - id : Long
+  - ligneCommandeId : Long
+  - clientId : Long
+  - offreId : Long
+  - note : int
+  - commentaire : String
+  - dateAvis : LocalDateTime
+}
+
+Utilisateur "1" *-- "0..*" Adresse : possede >
+Utilisateur "1" -- "0..1" Boutique : gere >
+Categorie "0..1" -- "0..*" Categorie : parent >
+Categorie "1" -- "0..*" Produit : classe >
+Produit "1" -- "0..*" Offre : propose via >
+Boutique "1" -- "0..*" Offre : publie >
+Offre "1" *-- "0..*" MouvementStock : historise >
+Utilisateur "1" -- "0..*" PanierItem : contient >
+Offre "1" -- "0..*" PanierItem : reference >
+Utilisateur "1" -- "0..*" Commande : passe >
+Commande "1" *-- "1..*" SousCommande : decoupe en >
+SousCommande "1" *-- "1..*" LigneCommande : contient >
+Boutique "1" -- "0..*" SousCommande : traite >
+Commande "1" -- "0..*" Paiement : reglee par >
+SousCommande "1" -- "0..1" Expedition : expediee via >
+Expedition "1" *-- "0..*" EvenementSuivi : trace >
+LigneCommande "1" -- "0..1" Avis : evaluee par >
+@enduml
