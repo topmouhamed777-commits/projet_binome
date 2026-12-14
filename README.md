@@ -33,7 +33,7 @@ Un fichier `config.properties` placé à la racine d'exécution surcharge automa
 - Lancer le JAR exécutable : `java -jar target/place-marche-1.0.0.jar`
 - Lancer l'injecteur de charge : `mvn exec:java -Dexec.mainClass="sn.isep.marketplace.perf.InjecteurCharge"`
 
-## Comptes de test (après peuplement)
+## Comptes de test 
 | Rôle | E-mail | Mot de passe |
 |---|---|---|
 | Administrateur | `admin@marche.sn` | `admin123` |
