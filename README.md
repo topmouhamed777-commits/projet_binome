@@ -1,8 +1,8 @@
 # Place de Marché Multi-Vendeurs (ISEP Market)
 
-Application de bureau Java 17+ (Swing, JDBC, MySQL, Maven) réalisée en binôme dans le cadre du projet ISEP Amadou Trawaré — Diamniadio.
+Application de bureau Java 17+ , réalisée en binôme dans le cadre du projet ISEP .
 
-## Équipe (Binôme)
+## Équipe 
 - **Mouhamed** (`topmouhamed777`) : Architecture Maven, schéma MySQL, couche modèle/DAO, recherche à facettes, performance & benchmark.
 - **Mouhamed Niang** (`waloniang10-creator`) : Couche service & transactions JDBC, paiement/commissions, livraison/suivi, interface Swing & impression.
 
@@ -13,14 +13,13 @@ Application de bureau Java 17+ (Swing, JDBC, MySQL, Maven) réalisée en binôme
 
 ## Installation de la base de données
 1. Créer la base et les tables :
-   ```bash
+   ```
    mysql -u root -p < sql/schema.sql
    ```
 2. Peupler la base (jeu de données complet : 60 vendeurs, 20 000 produits, 50 000 offres, 10 000 commandes + comptes de test) :
-   ```bash
+   ```
    mvn exec:java -Dexec.mainClass="sn.isep.marketplace.perf.PeuplementDonnees"
    ```
-   *(Ou charger le petit jeu de démonstration `sql/data.sql`)*
 
 ## Configuration (`src/main/resources/config.properties`)
 Adapter si besoin `db.url`, `db.user`, `db.password`, `db.pool.size`, `cache.ttl.seconds` et `commission.default.rate`.
