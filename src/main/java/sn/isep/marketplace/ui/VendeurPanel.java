@@ -300,14 +300,22 @@ public class VendeurPanel extends JPanel {
         }
         Produit p = (Produit) cbProd.getSelectedItem();
         if (p == null) return;
+        BigDecimal prix;
+        int stockInit;
+        int seuil;
+        try {
+            prix = new BigDecimal(txtPrix.getText().trim());
+            stockInit = Integer.parseInt(txtStock.getText().trim());
+            seuil = Integer.parseInt(txtSeuil.getText().trim());
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Prix, stock et seuil doivent etre des nombres valides.", "Validation", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
         new SwingWorker<Void, Void>() {
             @Override
             protected Void doInBackground() {
                 catalogueService.publierOffre(SessionContext.getUtilisateurConnecte(), p.getId(),
-                        new BigDecimal(txtPrix.getText().trim()),
-                        Integer.parseInt(txtStock.getText().trim()),
-                        Integer.parseInt(txtSeuil.getText().trim()),
-                        (EtatProduit) cbEtat.getSelectedItem());
+                        prix, stockInit, seuil, (EtatProduit) cbEtat.getSelectedItem());
                 return null;
             }
 
@@ -334,7 +342,13 @@ public class VendeurPanel extends JPanel {
         if (o == null) return;
         String val = JOptionPane.showInputDialog(this, "Delta stock (+10 pour entree, -2 pour sortie) :", "5");
         if (val == null) return;
-        int delta = Integer.parseInt(val.trim());
+        int delta;
+        try {
+            delta = Integer.parseInt(val.trim());
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Veuillez saisir un entier valide.", "Validation", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
         new SwingWorker<Void, Void>() {
             @Override
             protected Void doInBackground() {
@@ -525,8 +539,15 @@ public class VendeurPanel extends JPanel {
 
     private void calculerReleve() {
         if (!SessionContext.estConnecte()) return;
-        LocalDate d = LocalDate.parse(txtDebut.getText().trim());
-        LocalDate f = LocalDate.parse(txtFin.getText().trim());
+        LocalDate d;
+        LocalDate f;
+        try {
+            d = LocalDate.parse(txtDebut.getText().trim());
+            f = LocalDate.parse(txtFin.getText().trim());
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Format de date invalide (attendu : AAAA-MM-JJ).", "Validation", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
         new SwingWorker<ReleveVendeur, Void>() {
             @Override
             protected ReleveVendeur doInBackground() {
@@ -551,7 +572,7 @@ public class VendeurPanel extends JPanel {
 
     private void imprimerReleve() {
         if (dernierReleve == null) {
-            calculerReleve();
+            JOptionPane.showMessageDialog(this, "Veuillez d'abord cliquer sur 'Calculer releve'.", "Information", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
         List<String> infos = List.of(

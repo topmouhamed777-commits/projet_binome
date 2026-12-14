@@ -174,10 +174,17 @@ public class AdminPanel extends JPanel {
         if (b == null) return;
         String val = JOptionPane.showInputDialog(this, "Taux commission (%) pour " + b.getNom() + " :", "12.00");
         if (val == null) return;
+        BigDecimal taux;
+        try {
+            taux = new BigDecimal(val.trim());
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Taux de commission invalide.", "Validation", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
         new SwingWorker<Void, Void>() {
             @Override
             protected Void doInBackground() {
-                boutiqueService.definirTauxCommissionBoutique(SessionContext.getUtilisateurConnecte(), b.getId(), new BigDecimal(val.trim()));
+                boutiqueService.definirTauxCommissionBoutique(SessionContext.getUtilisateurConnecte(), b.getId(), taux);
                 return null;
             }
 
@@ -201,8 +208,15 @@ public class AdminPanel extends JPanel {
         if (JOptionPane.showConfirmDialog(this, champs, "Nouvelle categorie", JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) {
             return;
         }
-        Long parentId = txtParent.getText().isBlank() ? null : Long.parseLong(txtParent.getText().trim());
-        BigDecimal taux = txtTaux.getText().isBlank() ? null : new BigDecimal(txtTaux.getText().trim());
+        Long parentId;
+        BigDecimal taux;
+        try {
+            parentId = txtParent.getText().isBlank() ? null : Long.parseLong(txtParent.getText().trim());
+            taux = txtTaux.getText().isBlank() ? null : new BigDecimal(txtTaux.getText().trim());
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "ID parent ou taux invalide.", "Validation", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
         new SwingWorker<Void, Void>() {
             @Override
             protected Void doInBackground() {
@@ -225,13 +239,20 @@ public class AdminPanel extends JPanel {
     private void definirCommissionCategorie() {
         int r = tableCats.getSelectedRow();
         if (r < 0) return;
-        Categorie c = categories.get(r);
+        Categorie c = categories.get(tableCats.convertRowIndexToModel(r));
         String val = JOptionPane.showInputDialog(this, "Taux commission (%) pour " + c.getNom() + " :", "8.00");
         if (val == null) return;
+        BigDecimal taux;
+        try {
+            taux = new BigDecimal(val.trim());
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Taux de commission invalide.", "Validation", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
         new SwingWorker<Void, Void>() {
             @Override
             protected Void doInBackground() {
-                catalogueService.definirCommissionCategorie(SessionContext.getUtilisateurConnecte(), c.getId(), new BigDecimal(val.trim()));
+                catalogueService.definirCommissionCategorie(SessionContext.getUtilisateurConnecte(), c.getId(), taux);
                 return null;
             }
 
